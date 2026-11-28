@@ -1,0 +1,25 @@
+<header>
+  <a routerLink="/painel">
+    <!-- Substitua o src pelo caminho da logo (arquivo dentro da pasta public/assets). -->
+    <img src="assets/logo-reusae-campus.png" alt="Logo do ReusaE Campus" />
+    <span>ReusaE Campus</span>
+  </a>
+
+  <nav>
+    <a routerLink="/resultados">Verificar resultados</a>
+
+    @if (sessao(); as usuario) {
+      <a routerLink="/painel">Painel</a>
+
+      <div>
+        <span aria-hidden="true">{{ iniciais() }}</span>
+        <span>{{ usuario.nome }}</span>
+        <small>{{ usuario.perfil === 'administrador' ? 'Administrador' : 'Cliente' }}</small>
+      </div>
+
+      <button type="button" (click)="sair()">Sair</button>
+    } @else {
+      <a routerLink="/login">Entrar</a>
+    }
+  </nav>
+</header>

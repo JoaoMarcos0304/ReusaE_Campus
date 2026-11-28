@@ -1,0 +1,28 @@
+<article>
+  <h3>{{ livro().titulo }}</h3>
+
+  <dl>
+    <dt>Autor</dt>
+    <dd>{{ livro().autor }}</dd>
+
+    <dt>Estado de conservação</dt>
+    <dd>{{ livro().estado }}</dd>
+
+    @if (livro().descricao) {
+      <dt>Informações adicionais</dt>
+      <dd>{{ livro().descricao }}</dd>
+    }
+
+    <dt>Origem</dt>
+    <dd>{{ livro().origem === 'troca' ? 'Recebido em troca' : 'Doação cadastrada' }}</dd>
+  </dl>
+
+  @if (perfil() === 'cliente') {
+    <button type="button" [disabled]="jaSolicitado()" (click)="solicitar.emit(livro())">
+      {{ jaSolicitado() ? 'Solicitação enviada' : 'Quero este' }}
+    </button>
+  } @else {
+    <button type="button" (click)="editar.emit(livro())">Editar</button>
+    <button type="button" (click)="remover.emit(livro())">Remover</button>
+  }
+</article>

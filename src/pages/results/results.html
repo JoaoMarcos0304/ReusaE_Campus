@@ -1,0 +1,63 @@
+<app-header />
+
+<main>
+  <section>
+    <h1>Resultados do ReusaE Campus</h1>
+    <p>Acompanhe o impacto da reutilização de livros na nossa comunidade escolar.</p>
+  </section>
+
+  <section>
+    <h2>Indicadores</h2>
+
+    <article>
+      <h3>Livros doados</h3>
+      <p>{{ indicadores().livrosDoados }}</p>
+      <p>Retiradas de livros doados confirmadas.</p>
+    </article>
+
+    <article>
+      <h3>Trocas realizadas</h3>
+      <p>{{ indicadores().trocasRealizadas }}</p>
+      <p>Operações de troca confirmadas.</p>
+    </article>
+
+    <article>
+      <h3>Quilos de papel reutilizados</h3>
+      <p>{{ indicadores().papelReutilizadoKg | number: '1.0-1' }} kg</p>
+      <p>Estimativa</p>
+    </article>
+
+    <article>
+      <h3>Árvores poupadas</h3>
+      <p>{{ indicadores().arvoresPoupadas | number: '1.0-2' }}</p>
+      <p>Estimativa</p>
+    </article>
+  </section>
+
+  <section>
+    <h2>Como as estimativas são calculadas</h2>
+    <p>
+      Os números consideram apenas operações confirmadas pelo administrador. Solicitações pendentes
+      ou recusadas não entram na conta.
+    </p>
+    <ul>
+      <li>
+        Livros reaproveitados: {{ indicadores().livrosReaproveitados }} (cada doação ou troca confirmada
+        entrega um livro a um novo leitor).
+      </li>
+      <li>Peso médio estimado por livro: {{ parametros.pesoMedioLivroKg | number: '1.0-2' }} kg.</li>
+      <li>Papel estimado por árvore: {{ parametros.papelPorArvoreKg | number: '1.0-0' }} kg.</li>
+    </ul>
+    <p>
+      Esses parâmetros são aproximações usadas para ilustrar o impacto da iniciativa. Eles não são
+      medições científicas e ainda precisam ser validados com uma fonte confiável.
+    </p>
+  </section>
+
+  <section>
+    <p>
+      Cada livro que passa de mão em mão é menos papel desperdiçado. Continue participando: doe os
+      livros que você já usou e troque pelos que você precisa!
+    </p>
+  </section>
+</main>
