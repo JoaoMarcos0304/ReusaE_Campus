@@ -4,8 +4,6 @@
 
 Plataforma acadêmica de troca e doação de livros usados dentro de uma comunidade escolar. Os alunos disponibilizam livros que já usaram, solicitam os livros de que precisam, e a equipe responsável administra o acervo e as entregas. A página de Resultados mostra estimativas do impacto ambiental da reutilização.
 
-A documentação acadêmica (requisitos, diagramas, fluxos e relatório de testes) está em [docs/documentacao-academica.md](docs/documentacao-academica.md).
-
 ## Tecnologias
 
 | Item | Versão / uso |
@@ -96,7 +94,6 @@ docs/
 ### Rotas
 
 | Rota | Acesso | Página |
-| --- | --- | --- |
 | `/login` | visitantes (quem está conectado vai para o próprio painel) | Login |
 | `/painel` | somente cliente | Painel do cliente |
 | `/admin` | somente administrador | Painel administrativo |
