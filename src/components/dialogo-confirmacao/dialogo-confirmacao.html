@@ -1,0 +1,24 @@
+<dialog #dialogo class="dialogo" aria-labelledby="dialogo-titulo" aria-describedby="dialogo-mensagem" (cancel)="aoCancelar($event)">
+  @if (pedido(); as p) {
+    <form (ngSubmit)="aoConfirmar()">
+      <header>
+        <img src="assets/images/botanical/folha.png" alt="" width="28" height="28" />
+        <h2 id="dialogo-titulo">{{ p.titulo }}</h2>
+      </header>
+
+      <p id="dialogo-mensagem">{{ p.mensagem }}</p>
+
+      @if (p.rotuloJustificativa) {
+        <div class="campo">
+          <label for="dialogo-justificativa">{{ p.rotuloJustificativa }} <span class="texto-suave">(opcional)</span></label>
+          <textarea id="dialogo-justificativa" name="justificativa" rows="3" maxlength="300" [(ngModel)]="justificativa"></textarea>
+        </div>
+      }
+
+      <div class="grupo-botoes acoes">
+        <button type="button" class="botao botao--secundario" (click)="aoCancelar()">Voltar</button>
+        <button type="submit" class="botao" [class.botao--perigo]="p.perigo">{{ p.textoConfirmar }}</button>
+      </div>
+    </form>
+  }
+</dialog>

@@ -1,0 +1,169 @@
+:host {
+  display: block;
+  flex: 1;
+}
+
+main {
+  outline: none;
+}
+
+.boas-vindas {
+  margin-bottom: var(--esp-5);
+}
+.boas-vindas p {
+  margin: 0;
+}
+
+.mensagem {
+  display: block;
+  margin-bottom: var(--esp-4);
+  position: sticky;
+  top: 80px;
+  z-index: 10;
+  box-shadow: var(--sombra-2);
+}
+
+/* Aviso de aprovação */
+.aprovacao {
+  display: flex;
+  gap: var(--esp-4);
+  margin-bottom: var(--esp-5);
+  padding: var(--esp-5);
+  border: 2px solid var(--verde-botanico);
+  border-radius: var(--raio-g);
+  background: linear-gradient(135deg, var(--verde-claro), #fffdf9 70%);
+  box-shadow: var(--sombra-2);
+}
+.aprovacao_ilustracao {
+  flex: none;
+  width: 72px;
+  height: auto;
+  align-self: flex-start;
+}
+.aprovacao_conteudo {
+  display: grid;
+  gap: var(--esp-3);
+}
+.aprovacao h2,
+.aprovacao p {
+  margin: 0;
+}
+.aprovacao_lista {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.aprovacao_dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--esp-3);
+  margin: 0;
+}
+.aprovacao_dados dt {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--verde-profundo);
+}
+.aprovacao_dados dd {
+  margin: 0;
+}
+.aprovacao_orientacoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--esp-4);
+}
+.aprovacao_orientacoes h3 {
+  margin-bottom: var(--esp-1);
+  font-size: 1.05rem;
+}
+
+/* Layout principal: catálogo + coluna lateral */
+.painel-cliente {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--esp-6);
+  align-items: start;
+}
+
+.lateral {
+  display: grid;
+  gap: var(--esp-5);
+  position: sticky;
+  top: 90px;
+}
+
+.pesquisa {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--esp-3) var(--esp-4);
+  margin-bottom: var(--esp-5);
+}
+.pesquisa_extras {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+.grade-livros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--esp-4);
+  align-items: start;
+}
+.grade-livros .estado-vazio {
+  grid-column: 1 / -1;
+}
+
+.minhas {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.minha {
+  display: grid;
+  gap: var(--esp-1);
+  padding-bottom: var(--esp-3);
+  border-bottom: 1px dashed var(--oliva-claro);
+}
+.minha:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.minha_topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--esp-2);
+}
+.minha_justificativa {
+  font-style: italic;
+  color: var(--texto-suave);
+}
+.minha .botao {
+  justify-self: start;
+  margin-top: var(--esp-1);
+}
+
+@media (max-width: 1000px) {
+  .painel-cliente {
+    grid-template-columns: 1fr;
+  }
+  .lateral {
+    position: static;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .pesquisa {
+    grid-template-columns: 1fr;
+  }
+  .aprovacao {
+    flex-direction: column;
+    padding: var(--esp-4);
+  }
+}

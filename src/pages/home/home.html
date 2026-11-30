@@ -1,227 +1,232 @@
 <app-header />
 
-<main>
-  @if (mensagem(); as aviso) {
-    <p [attr.role]="aviso.tipo === 'erro' ? 'alert' : 'status'">
-      {{ aviso.texto }}
-      <button type="button" (click)="mensagem.set(null)">Fechar</button>
-    </p>
-  }
+<main id="conteudo" class="pagina" tabindex="-1">
+  <div class="container">
+    <header class="boas-vindas">
+      <h1>Olá, {{ clienteAtual()?.nome }}!</h1>
+      <p class="texto-suave">Encontre um livro, faça uma troca e acompanhe as suas solicitações.</p>
+    </header>
 
-  @if (ehAdministrador()) {
-    <!-- =============================================================== -->
-    <!-- PAINEL DO ADMINISTRADOR                                          -->
-    <!-- =============================================================== -->
+    @if (aceitas().length > 0) {
+      <section class="aprovacao" aria-labelledby="titulo-aprovacao">
+        <img class="aprovacao_ilustracao" src="assets/images/botanical/galho-flores.png" alt="" width="97" height="86" />
+        <div class="aprovacao_conteudo">
+          <h2 id="titulo-aprovacao">Boa notícia! Sua solicitação foi aceita.</h2>
+          <p>
+            Compareça à instituição durante o horário de funcionamento para retirar o livro solicitado{{
+              algumaTrocaAceita() ? ' e realizar a entrega do livro que deseja disponibilizar' : ''
+            }}.
+          </p>
 
-    <section>
-      <h2>{{ livroEmEdicaoId() ? 'Editar livro' : 'Cadastrar livro' }}</h2>
+          <ul class="aprovacao_lista">
+            @for (s of aceitas(); track s.id) {
+              <li>
+                <strong>{{ s.livroDesejado.titulo }}</strong> — exemplar {{ s.livroDesejado.codigo }}
+                @if (s.livroOferecido) {
+                  <span> · você entregará "{{ s.livroOferecido.titulo }}"</span>
+                }
+              </li>
+            }
+          </ul>
 
-      <form (ngSubmit)="salvarLivro()">
-        <label for="livro-titulo">Título do livro</label>
-        <input id="livro-titulo" name="titulo" type="text" required [(ngModel)]="formLivro.titulo" />
-
-        <label for="livro-autor">Autor</label>
-        <input id="livro-autor" name="autor" type="text" required [(ngModel)]="formLivro.autor" />
-
-        <label for="livro-estado">Estado de conservação</label>
-        <select id="livro-estado" name="estado" required [(ngModel)]="formLivro.estado">
-          <option value="" disabled>Selecione</option>
-          @for (estado of estados; track estado) {
-            <option [value]="estado">{{ estado }}</option>
+          <dl class="aprovacao_dados">
+            <div>
+              <dt>Endereço</dt>
+              <dd>{{ instituicao.endereco || 'Ainda não informado pela instituição.' }}</dd>
+            </div>
+            <div>
+              <dt>Horário de funcionamento</dt>
+              <dd>{{ instituicao.horarioFuncionamento || 'Ainda não informado pela instituição.' }}</dd>
+            </div>
+            @if (instituicao.localAtendimento) {
+              <div>
+                <dt>Local de atendimento</dt>
+                <dd>{{ instituicao.localAtendimento }}</dd>
+              </div>
+            }
+          </dl>
+          @if (!instituicaoConfigurada) {
+            <p class="texto-pequeno texto-suave">Em caso de dúvida sobre endereço e horário, procure a equipe responsável pelo projeto.</p>
           }
-        </select>
 
-        <label for="livro-descricao">Descrição ou informações adicionais</label>
-        <textarea id="livro-descricao" name="descricao" rows="3" [(ngModel)]="formLivro.descricao"></textarea>
-
-        <button type="submit">{{ livroEmEdicaoId() ? 'Salvar alterações' : 'Adicionar livro' }}</button>
-        @if (livroEmEdicaoId()) {
-          <button type="button" (click)="cancelarEdicao()">Cancelar edição</button>
-        }
-      </form>
-    </section>
-
-    <section>
-      <h2>Livros disponíveis ({{ livros().length }})</h2>
-      @for (livro of livros(); track livro.id) {
-        <app-livro-card
-          [livro]="livro"
-          perfil="administrador"
-          (editar)="editarLivro($event)"
-          (remover)="removerLivro($event)"
-        />
-      } @empty {
-        <p>Nenhum livro disponível no momento.</p>
-      }
-    </section>
-
-    <section>
-      <h2>Solicitações dos clientes</h2>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Cliente</th>
-            <th scope="col">Telefone</th>
-            <th scope="col">Livro solicitado</th>
-            <th scope="col">Tipo</th>
-            <th scope="col">Livro oferecido</th>
-            <th scope="col">Data</th>
-            <th scope="col">Status</th>
-            <th scope="col">Ações</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (solicitacao of solicitacoes(); track solicitacao.id) {
-            <tr>
-              <td>{{ nomeCliente(solicitacao.clienteId) }}</td>
-              <td>{{ telefoneCliente(solicitacao.clienteId) }}</td>
-              <td>{{ solicitacao.livroDesejado.titulo }} — {{ solicitacao.livroDesejado.autor }}</td>
-              <td>{{ solicitacao.tipo === 'troca' ? 'Troca' : 'Retirada/doação' }}</td>
-              <td>
-                @if (solicitacao.livroOferecido; as oferecido) {
-                  {{ oferecido.titulo }} — {{ oferecido.autor }} ({{ oferecido.estado }})
-                } @else {
-                  —
+          <div class="aprovacao_orientacoes">
+            <div>
+              <h3>Retirada</h3>
+              <ul class="lista-simples">
+                @for (o of orientacoes.retirada; track o) {
+                  <li>{{ o }}</li>
                 }
-              </td>
-              <td>{{ solicitacao.criadaEm | date: 'dd/MM/yyyy HH:mm' }}</td>
-              <td>
-                {{ rotuloStatus(solicitacao.status) }}
-                @if (solicitacao.observacao) {
-                  <small>{{ solicitacao.observacao }}</small>
-                }
-              </td>
-              <td>
-                @if (solicitacao.status === 'pendente') {
-                  <button type="button" (click)="confirmarSolicitacao(solicitacao)">Confirmar</button>
-                  <button type="button" (click)="recusarSolicitacao(solicitacao)">Recusar</button>
-                } @else {
-                  {{ solicitacao.respondidaEm | date: 'dd/MM/yyyy HH:mm' }}
-                }
-              </td>
-            </tr>
+              </ul>
+            </div>
+            @if (algumaTrocaAceita()) {
+              <div>
+                <h3>Entrega</h3>
+                <ul class="lista-simples">
+                  @for (o of orientacoes.entrega; track o) {
+                    <li>{{ o }}</li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    @if (mensagem(); as m) {
+      <app-aviso class="mensagem" [mensagem]="m" (fechar)="mensagem.set(null)" />
+    }
+
+    <div class="painel-cliente">
+      <!-- Catálogo -->
+      <section class="catalogo" aria-labelledby="titulo-catalogo">
+        <div class="cabecalho-secao">
+          <h2 id="titulo-catalogo" class="titulo-ornamento">Livros para troca ou doação</h2>
+          <p aria-live="polite">{{ resultados().length }} de {{ totalObras() }} {{ totalObras() === 1 ? 'obra' : 'obras' }}</p>
+        </div>
+
+        <form class="pesquisa cartao" role="search" (submit)="$event.preventDefault()">
+          <div class="campo pesquisa_termo">
+            <label for="pesquisa-termo">Pesquisar</label>
+            <input
+              id="pesquisa-termo"
+              name="termo"
+              type="search"
+              placeholder="Digite um título, autor ou categoria"
+              [ngModel]="filtros().termo"
+              (ngModelChange)="alterarFiltro('termo', $event)"
+            />
+          </div>
+          <div class="campo">
+            <label for="pesquisa-campo">Pesquisar em</label>
+            <select id="pesquisa-campo" name="campo" [ngModel]="filtros().campo" (ngModelChange)="alterarFiltro('campo', $event)">
+              @for (c of camposPesquisa; track c.valor) {
+                <option [value]="c.valor">{{ c.rotulo }}</option>
+              }
+            </select>
+          </div>
+          <div class="campo">
+            <label for="pesquisa-categoria">Categoria</label>
+            <select id="pesquisa-categoria" name="categoria" [ngModel]="filtros().categoria" (ngModelChange)="alterarFiltro('categoria', $event)">
+              <option value="">Todas</option>
+              @for (c of categorias(); track c) {
+                <option [value]="c">{{ c }}</option>
+              }
+            </select>
+          </div>
+          <div class="pesquisa_extras">
+            <label class="caixa-selecao">
+              <input
+                type="checkbox"
+                name="somenteDisponiveis"
+                [ngModel]="filtros().somenteDisponiveis"
+                (ngModelChange)="alterarFiltro('somenteDisponiveis', $event)"
+              />
+              Somente com exemplares disponíveis
+            </label>
+            <button type="button" class="botao botao--fantasma botao--pequeno" (click)="limparFiltros()">Limpar filtros</button>
+          </div>
+        </form>
+
+        <div class="grade-livros">
+          @for (item of resultados(); track item.obra.id) {
+            <app-livro-card [livro]="item" perfil="cliente" [solicitados]="solicitados()" (solicitar)="quererLivro($event)" />
           } @empty {
-            <tr>
-              <td colspan="8">Nenhuma solicitação recebida até o momento.</td>
-            </tr>
+            <div class="estado-vazio">
+              <img src="assets/images/branding/simbolo-reusae.png" alt="" width="159" height="101" />
+              @if (totalObras() === 0) {
+                <p><strong>Nenhum livro cadastrado no momento.</strong></p>
+                <p>Volte em breve: novos livros são adicionados pela equipe do projeto.</p>
+              } @else {
+                <p><strong>Nenhum livro encontrado com esses filtros.</strong></p>
+                <button type="button" class="botao botao--secundario botao--pequeno" (click)="limparFiltros()">Limpar filtros</button>
+              }
+            </div>
           }
-        </tbody>
-      </table>
-    </section>
+        </div>
+      </section>
 
-    <section>
-      <h2>Histórico de trocas e doações</h2>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Data</th>
-            <th scope="col">Tipo</th>
-            <th scope="col">Livro entregue</th>
-            <th scope="col">Destinatário</th>
-            <th scope="col">Livro recebido em troca</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (transacao of transacoes(); track transacao.id) {
-            <tr>
-              <td>{{ transacao.data | date: 'dd/MM/yyyy HH:mm' }}</td>
-              <td>{{ transacao.tipo === 'troca' ? 'Troca' : 'Doação' }}</td>
-              <td>{{ transacao.livroEntregue.titulo }} — {{ transacao.livroEntregue.autor }}</td>
-              <td>{{ transacao.nomeDestinatario }}</td>
-              <td>
-                @if (transacao.livroRecebido; as recebido) {
-                  {{ recebido.titulo }} — {{ recebido.autor }}
-                } @else {
-                  —
+      <aside class="lateral">
+        <!-- Solicitação de troca -->
+        <section class="cartao" aria-labelledby="titulo-troca">
+          <h2 id="titulo-troca" class="titulo-ornamento">Solicitar troca</h2>
+          <p class="texto-suave texto-pequeno">Informe o livro que você vai entregar e escolha o exemplar que deseja receber.</p>
+
+          <form class="formulario" (ngSubmit)="solicitarTroca()">
+            <fieldset>
+              <legend>Livro que você vai oferecer</legend>
+              <div class="formulario">
+                <div class="campo">
+                  <label for="troca-titulo">Título</label>
+                  <input id="troca-titulo" name="titulo" type="text" maxlength="200" required [(ngModel)]="formTroca.titulo" />
+                </div>
+                <div class="campo">
+                  <label for="troca-autor">Autor</label>
+                  <input id="troca-autor" name="autor" type="text" maxlength="200" required [(ngModel)]="formTroca.autor" />
+                </div>
+                <div class="campo">
+                  <label for="troca-estado">Estado de conservação</label>
+                  <select id="troca-estado" name="estado" required [(ngModel)]="formTroca.estado">
+                    <option value="" disabled>Selecione</option>
+                    @for (estado of estados; track estado) {
+                      <option [value]="estado">{{ estado }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="campo">
+              <label for="troca-desejado">Exemplar que você deseja receber</label>
+              <select id="troca-desejado" name="exemplarDesejadoId" required [(ngModel)]="formTroca.exemplarDesejadoId">
+                <option value="" disabled>{{ exemplaresDisponiveis().length ? 'Selecione' : 'Nenhum exemplar disponível' }}</option>
+                @for (item of exemplaresDisponiveis(); track item.exemplar.id) {
+                  <option [value]="item.exemplar.id" [disabled]="solicitados().has(item.exemplar.id)">
+                    {{ item.obra.titulo }} — {{ item.exemplar.codigo }} ({{ item.exemplar.estado }})
+                  </option>
                 }
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="5">Nenhuma operação concluída até o momento.</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </section>
-  } @else if (clienteAtual()) {
-    <!-- =============================================================== -->
-    <!-- PAINEL DO CLIENTE                                                -->
-    <!-- =============================================================== -->
+              </select>
+            </div>
 
-    <section>
-      <h2>Solicitar troca de livros</h2>
-      <p>Informe o livro que você vai entregar e escolha o livro que deseja receber.</p>
+            <button type="submit" class="botao botao--bloco" [disabled]="exemplaresDisponiveis().length === 0">Solicitar troca</button>
+          </form>
+        </section>
 
-      <form (ngSubmit)="solicitarTroca()">
-        <fieldset>
-          <legend>Livro que você vai oferecer</legend>
-
-          <label for="troca-titulo">Título</label>
-          <input id="troca-titulo" name="titulo" type="text" required [(ngModel)]="formTroca.titulo" />
-
-          <label for="troca-autor">Autor</label>
-          <input id="troca-autor" name="autor" type="text" required [(ngModel)]="formTroca.autor" />
-
-          <label for="troca-estado">Estado de conservação</label>
-          <select id="troca-estado" name="estado" required [(ngModel)]="formTroca.estado">
-            <option value="" disabled>Selecione</option>
-            @for (estado of estados; track estado) {
-              <option [value]="estado">{{ estado }}</option>
+        <section class="cartao" aria-labelledby="titulo-minhas">
+          <h2 id="titulo-minhas" class="titulo-ornamento">Minhas solicitações</h2>
+          <ul class="minhas">
+            @for (s of minhasSolicitacoes(); track s.id) {
+              <li class="minha">
+                <div class="minha_topo">
+                  <strong>{{ s.livroDesejado.titulo }}</strong>
+                  <app-etiqueta-status [valor]="s.status" />
+                </div>
+                <span class="texto-pequeno texto-suave">
+                  {{ s.tipo === 'troca' ? 'Troca' : 'Retirada' }} · {{ s.livroDesejado.codigo }} · {{ s.criadaEm | date: 'dd/MM/yyyy HH:mm' }}
+                </span>
+                @if (s.livroOferecido) {
+                  <span class="texto-pequeno">Oferecendo: "{{ s.livroOferecido.titulo }}"</span>
+                }
+                @if (s.justificativa) {
+                  <span class="texto-pequeno minha_justificativa">{{ s.justificativa }}</span>
+                }
+                @if (s.status === 'pendente') {
+                  <button type="button" class="botao botao--perigo botao--pequeno" (click)="pedirCancelamento(s)">
+                    Cancelar<span class="sr-only"> solicitação de {{ s.livroDesejado.titulo }}</span>
+                  </button>
+                }
+              </li>
+            } @empty {
+              <li class="estado-vazio">
+                <p>Você ainda não fez nenhuma solicitação.</p>
+                <p class="texto-pequeno">Use "Quero este" em um exemplar ou o formulário de troca.</p>
+              </li>
             }
-          </select>
-        </fieldset>
-
-        <fieldset>
-          <legend>Livro que você deseja receber</legend>
-
-          <label for="troca-desejado">Livro disponível</label>
-          <select id="troca-desejado" name="livroDesejadoId" required [(ngModel)]="formTroca.livroDesejadoId">
-            <option value="" disabled>Selecione</option>
-            @for (livro of livros(); track livro.id) {
-              <option [value]="livro.id">{{ livro.titulo }} — {{ livro.autor }} ({{ livro.estado }})</option>
-            }
-          </select>
-        </fieldset>
-
-        <button type="submit">Solicitar troca</button>
-      </form>
-    </section>
-
-    <section>
-      <h2>Livros disponíveis para doação ou troca</h2>
-      @for (livro of livros(); track livro.id) {
-        <app-livro-card
-          [livro]="livro"
-          perfil="cliente"
-          [jaSolicitado]="jaSolicitado(livro)"
-          (solicitar)="quererLivro($event)"
-        />
-      } @empty {
-        <p>Nenhum livro disponível no momento. Volte em breve!</p>
-      }
-    </section>
-
-    <section>
-      <h2>Minhas solicitações</h2>
-      <ul>
-        @for (solicitacao of minhasSolicitacoes(); track solicitacao.id) {
-          <li>
-            <strong>{{ solicitacao.livroDesejado.titulo }}</strong>
-            — {{ solicitacao.tipo === 'troca' ? 'Troca' : 'Retirada/doação' }}
-            @if (solicitacao.livroOferecido; as oferecido) {
-              (oferecendo "{{ oferecido.titulo }}")
-            }
-            — {{ solicitacao.criadaEm | date: 'dd/MM/yyyy HH:mm' }}
-            — {{ rotuloStatus(solicitacao.status) }}
-            @if (solicitacao.observacao) {
-              <small>{{ solicitacao.observacao }}</small>
-            }
-          </li>
-        } @empty {
-          <li>Você ainda não fez nenhuma solicitação.</li>
-        }
-      </ul>
-    </section>
-  }
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </div>
 </main>
+
+<app-dialogo-confirmacao [pedido]="confirmacao()" (confirmar)="confirmarCancelamento()" (cancelar)="fecharConfirmacao()" />

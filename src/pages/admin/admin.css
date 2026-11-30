@@ -1,0 +1,214 @@
+:host {
+  display: block;
+  flex: 1;
+}
+
+main,
+section[tabindex] {
+  outline: none;
+}
+
+.mensagem {
+  display: block;
+  margin-bottom: var(--esp-4);
+  position: sticky;
+  top: 80px;
+  z-index: 10;
+}
+
+/* Dashboard */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--esp-3);
+  margin: 0 0 var(--esp-3);
+  padding: 0;
+  list-style: none;
+}
+.indicador {
+  display: grid;
+  gap: var(--esp-1);
+  padding: var(--esp-4);
+  border: var(--borda);
+  border-radius: var(--raio-g);
+  background: var(--papel);
+  box-shadow: var(--sombra-1);
+}
+.indicador_numero {
+  font: 700 2rem/1 var(--fonte-titulo);
+  font-variant-numeric: lining-nums;
+  color: var(--verde-profundo);
+}
+.indicador_rotulo {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+.indicador--ativo {
+  border-color: var(--marrom-terroso);
+  background: var(--marrom-claro);
+}
+.indicador--ativo .indicador_numero {
+  color: var(--marrom-escuro);
+}
+.indicador--destaque {
+  background: var(--verde-botanico);
+  border-color: var(--verde-botanico);
+}
+.indicador--destaque .indicador_numero,
+.indicador--destaque .indicador_rotulo {
+  color: var(--papel);
+}
+
+.configuracao {
+  align-items: center;
+}
+.configuracao code {
+  font-size: 0.85em;
+}
+
+/* Livros à esquerda, solicitações à direita */
+.painel-admin {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--esp-6);
+  align-items: start;
+}
+
+.filtro-livros {
+  margin-bottom: var(--esp-4);
+}
+
+.lista-livros {
+  display: grid;
+  gap: var(--esp-4);
+}
+
+.painel-admin_solicitacoes {
+  padding: var(--esp-5);
+  border: var(--borda);
+  border-radius: var(--raio-g);
+  background: rgb(247 243 236 / 0.75);
+}
+
+.subtitulo {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: var(--esp-5) 0 var(--esp-3);
+  font-size: 1.1rem;
+}
+.cabecalho-secao .subtitulo {
+  margin: 0;
+}
+.contador {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--verde-botanico);
+  color: var(--papel);
+  font: 700 0.8rem/1.6rem var(--fonte-texto);
+}
+
+.filtro-historico {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1);
+}
+
+.solicitacoes {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.solicitacao {
+  display: grid;
+  gap: var(--esp-2);
+  padding: var(--esp-4);
+  border: var(--borda);
+  border-left: 4px solid var(--oliva-claro);
+  border-radius: var(--raio-m);
+  background: #fffdf9;
+}
+.solicitacao--aceita {
+  border-left-color: var(--verde-botanico);
+}
+.solicitacao--historico {
+  border-left-color: var(--papel-escuro);
+}
+
+.solicitacao_topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+.solicitacao_dados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--esp-2) var(--esp-4);
+  margin: 0;
+  font-size: 0.9rem;
+}
+.solicitacao_dados .largo {
+  grid-column: 1 / -1;
+}
+.solicitacao_dados dt {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.solicitacao_dados dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.solicitacao_alerta {
+  margin: 0;
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--raio-p);
+  background: var(--marrom-claro);
+  color: var(--marrom-escuro);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.solicitacao_eventos {
+  font-size: 0.85rem;
+}
+.solicitacao_eventos summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--verde-profundo);
+  min-height: 32px;
+}
+.solicitacao_eventos ol {
+  display: grid;
+  gap: var(--esp-1);
+  margin: var(--esp-2) 0 0;
+  padding-left: 1.1rem;
+}
+
+@media (max-width: 960px) {
+  .painel-admin {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .painel-admin_solicitacoes {
+    padding: var(--esp-3);
+  }
+  .solicitacao_dados {
+    grid-template-columns: 1fr;
+  }
+}

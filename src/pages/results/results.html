@@ -1,63 +1,128 @@
 <app-header />
 
-<main>
-  <section>
-    <h1>Resultados do ReusaE Campus</h1>
-    <p>Acompanhe o impacto da reutilização de livros na nossa comunidade escolar.</p>
-  </section>
+<main id="conteudo" class="pagina" tabindex="-1">
+  <div class="container">
+    <section class="destaque" aria-labelledby="titulo-resultados">
+      <div class="destaque_texto">
+        <img class="destaque_logo" src="assets/images/branding/logo-resultados.png" alt="ReusaE Campus — Resultados" width="234" height="110" />
+        <h1 id="titulo-resultados">Resultados da iniciativa</h1>
+        <p>
+          Cada livro que passa de mão em mão é papel que deixa de ser desperdiçado. Acompanhe o impacto da reutilização de
+          livros na nossa comunidade escolar.
+        </p>
+      </div>
+      <img
+        class="destaque_ilustracao"
+        src="assets/images/botanical/ilustracao-leitura.png"
+        alt="Ilustração de uma estudante lendo à sombra de uma árvore, em frente à escola."
+        width="384"
+        height="325"
+      />
+    </section>
 
-  <section>
-    <h2>Indicadores</h2>
+    <section class="secao" aria-labelledby="titulo-indicadores">
+      <h2 id="titulo-indicadores" class="titulo-ornamento">Indicadores</h2>
+      <ul class="indicadores">
+        <li class="indicador">
+          <img src="assets/images/botanical/livros.png" alt="" width="105" height="78" />
+          <span class="indicador_numero">{{ indicadores().livrosReutilizados | number: '1.0-0' }}</span>
+          <span class="indicador_nome">Livros reutilizados</span>
+          <span class="indicador_detalhe">
+            {{ indicadores().doacoes }} {{ indicadores().doacoes === 1 ? 'retirada' : 'retiradas' }} de doação ·
+            {{ indicadores().trocas }} {{ indicadores().trocas === 1 ? 'troca' : 'trocas' }}
+          </span>
+        </li>
+        <li class="indicador">
+          <img src="assets/images/botanical/folha.png" alt="" width="80" height="82" />
+          <span class="indicador_numero">{{ indicadores().folhasPoupadas | number: '1.0-0' }}</span>
+          <span class="indicador_nome">Folhas poupadas</span>
+          <span class="indicador_detalhe">Estimativa</span>
+        </li>
+        <li class="indicador">
+          <img src="assets/images/botanical/galho-folhas.png" alt="" width="90" height="72" />
+          <span class="indicador_numero">{{ indicadores().arvoresPreservadas | number: '1.0-2' }}</span>
+          <span class="indicador_nome">Árvores preservadas</span>
+          <span class="indicador_detalhe">Estimativa</span>
+        </li>
+      </ul>
 
-    <article>
-      <h3>Livros doados</h3>
-      <p>{{ indicadores().livrosDoados }}</p>
-      <p>Retiradas de livros doados confirmadas.</p>
-    </article>
+      @if (indicadores().livrosReutilizados === 0) {
+        <p class="estado-vazio">Ainda não há operações concluídas. Os indicadores serão atualizados assim que a primeira troca ou retirada for confirmada.</p>
+      }
 
-    <article>
-      <h3>Trocas realizadas</h3>
-      <p>{{ indicadores().trocasRealizadas }}</p>
-      <p>Operações de troca confirmadas.</p>
-    </article>
+      @if (!parametros.validados) {
+        <div class="aviso aviso--info pendencia" role="note">
+          <strong aria-hidden="true">i</strong>
+          <p>
+            <strong>Parâmetros provisórios.</strong> Os valores usados para estimar folhas e árvores ainda não foram validados com
+            uma fonte pelo projeto. Os números de folhas e árvores são aproximações ilustrativas.
+          </p>
+        </div>
+      }
+    </section>
 
-    <article>
-      <h3>Quilos de papel reutilizados</h3>
-      <p>{{ indicadores().papelReutilizadoKg | number: '1.0-1' }} kg</p>
-      <p>Estimativa</p>
-    </article>
+    <section class="secao cartao cartao--moldura" aria-labelledby="titulo-infografico">
+      <h2 id="titulo-infografico" class="titulo-ornamento">Como os números são calculados</h2>
+      <p class="texto-suave">
+        Folhas poupadas e árvores preservadas são <strong>estimativas ambientais</strong>, e não medições físicas diretas.
+      </p>
 
-    <article>
-      <h3>Árvores poupadas</h3>
-      <p>{{ indicadores().arvoresPoupadas | number: '1.0-2' }}</p>
-      <p>Estimativa</p>
-    </article>
-  </section>
+      <ol class="infografico">
+        <li class="etapa">
+          <img src="assets/images/botanical/livros.png" alt="" width="105" height="78" />
+          <h3>1. Livros reutilizados</h3>
+          <p>Contamos cada troca ou retirada que o administrador confirmou como <strong>concluída</strong>. Cada operação conta uma única vez.</p>
+          <p class="formula">
+            <span>operações concluídas</span>
+            <span class="formula_igual">=</span>
+            <strong>{{ indicadores().livrosReutilizados }} {{ indicadores().livrosReutilizados === 1 ? 'livro' : 'livros' }}</strong>
+          </p>
+        </li>
+        <li class="seta" aria-hidden="true">➜</li>
+        <li class="etapa">
+          <img src="assets/images/botanical/folha.png" alt="" width="80" height="82" />
+          <h3>2. Folhas poupadas</h3>
+          <p>Multiplicamos os livros reutilizados pelo número estimado de folhas de um livro.</p>
+          <p class="formula">
+            <span>{{ indicadores().livrosReutilizados }} × {{ parametros.folhasPorLivro | number: '1.0-0' }}</span>
+            <span class="formula_igual">=</span>
+            <strong>{{ indicadores().folhasPoupadas | number: '1.0-0' }} folhas</strong>
+          </p>
+          <p class="premissa">Premissa: livro de 300 páginas = 150 folhas (frente e verso).</p>
+        </li>
+        <li class="seta" aria-hidden="true">➜</li>
+        <li class="etapa">
+          <img src="assets/images/botanical/galho-folhas.png" alt="" width="90" height="72" />
+          <h3>3. Árvores preservadas</h3>
+          <p>Dividimos as folhas poupadas pelo número estimado de folhas produzidas a partir de uma árvore.</p>
+          <p class="formula">
+            <span>{{ indicadores().folhasPoupadas | number: '1.0-0' }} ÷ {{ parametros.folhasPorArvore | number: '1.0-0' }}</span>
+            <span class="formula_igual">=</span>
+            <strong>{{ indicadores().arvoresPreservadas | number: '1.0-2' }} árvore(s)</strong>
+          </p>
+          <p class="premissa">Premissa: {{ parametros.folhasPorArvore | number: '1.0-0' }} folhas por árvore — valor de referência pendente de validação.</p>
+        </li>
+      </ol>
 
-  <section>
-    <h2>Como as estimativas são calculadas</h2>
-    <p>
-      Os números consideram apenas operações confirmadas pelo administrador. Solicitações pendentes
-      ou recusadas não entram na conta.
-    </p>
-    <ul>
-      <li>
-        Livros reaproveitados: {{ indicadores().livrosReaproveitados }} (cada doação ou troca confirmada
-        entrega um livro a um novo leitor).
-      </li>
-      <li>Peso médio estimado por livro: {{ parametros.pesoMedioLivroKg | number: '1.0-2' }} kg.</li>
-      <li>Papel estimado por árvore: {{ parametros.papelPorArvoreKg | number: '1.0-0' }} kg.</li>
-    </ul>
-    <p>
-      Esses parâmetros são aproximações usadas para ilustrar o impacto da iniciativa. Eles não são
-      medições científicas e ainda precisam ser validados com uma fonte confiável.
-    </p>
-  </section>
+      <div class="fora-da-conta">
+        <h3>O que não entra na conta</h3>
+        <ul class="lista-simples">
+          <li>Livros apenas cadastrados na biblioteca.</li>
+          <li>Solicitações pendentes ou aceitas que ainda não foram retiradas.</li>
+          <li>Solicitações recusadas ou canceladas.</li>
+        </ul>
+      </div>
+    </section>
 
-  <section>
-    <p>
-      Cada livro que passa de mão em mão é menos papel desperdiçado. Continue participando: doe os
-      livros que você já usou e troque pelos que você precisa!
-    </p>
-  </section>
+    <section class="convite" aria-labelledby="titulo-convite">
+      <img src="assets/images/branding/simbolo-reusae.png" alt="" width="159" height="101" />
+      <div>
+        <h2 id="titulo-convite">O conhecimento cria raízes.</h2>
+        <p>Doe os livros que você já usou e troque pelos que você precisa. Cada leitura compartilhada fortalece a nossa comunidade.</p>
+        @if (!conectado()) {
+          <a class="botao" routerLink="/login">Quero participar</a>
+        }
+      </div>
+    </section>
+  </div>
 </main>

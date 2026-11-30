@@ -1,0 +1,9 @@
+<img
+  [src]="origem()"
+  [alt]="descricao()"
+  [class.capa--padrao]="usarPadrao()"
+  loading="lazy"
+  decoding="async"
+  referrerpolicy="no-referrer"
+  (error)="aoFalhar()"
+/>

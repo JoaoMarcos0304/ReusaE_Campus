@@ -1,0 +1,14 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "types": ["vitest/globals"],
+    "rootDir": "../../../src",
+    "outDir": "../../../tmp/validacao-testes"
+  },
+  "files": [],
+  "include": ["../../../src/core/**/*.spec.ts"],
+  "angularCompilerOptions": {
+    "strictTemplates": true
+  }
+}

@@ -1,0 +1,204 @@
+<app-header />
+
+<main id="conteudo" class="pagina" tabindex="-1">
+  <div class="container">
+    <header class="cabecalho-secao">
+      <h1>Painel administrativo</h1>
+      <p>Gerencie livros, exemplares e solicitações da comunidade.</p>
+    </header>
+
+    <section class="secao" aria-labelledby="titulo-dashboard">
+      <h2 id="titulo-dashboard" class="sr-only">Resumo</h2>
+      <ul class="dashboard">
+        <li class="indicador">
+          <span class="indicador_numero">{{ resumo().obras }}</span>
+          <span class="indicador_rotulo">Obras no catálogo</span>
+        </li>
+        <li class="indicador">
+          <span class="indicador_numero">{{ resumo().disponiveis }}</span>
+          <span class="indicador_rotulo">Exemplares disponíveis <small>de {{ resumo().exemplares }}</small></span>
+        </li>
+        <li class="indicador indicador--alerta" [class.indicador--ativo]="resumo().pendentes > 0">
+          <span class="indicador_numero">{{ resumo().pendentes }}</span>
+          <span class="indicador_rotulo">Solicitações pendentes</span>
+        </li>
+        <li class="indicador">
+          <span class="indicador_numero">{{ resumo().reservados }}</span>
+          <span class="indicador_rotulo">Reservados aguardando retirada</span>
+        </li>
+        <li class="indicador indicador--destaque">
+          <span class="indicador_numero">{{ resumo().concluidas }}</span>
+          <span class="indicador_rotulo">Operações concluídas</span>
+        </li>
+      </ul>
+    </section>
+
+    @if (mensagem(); as m) {
+      <app-aviso class="mensagem" [mensagem]="m" (fechar)="mensagem.set(null)" />
+    }
+
+    <section #areaFormulario class="secao cartao cartao--moldura" tabindex="-1" aria-labelledby="titulo-cadastro">
+      <div class="cabecalho-secao">
+        <h2 id="titulo-cadastro" class="titulo-ornamento">
+          {{ edicao() ? 'Editar exemplar ' + edicao()?.codigo : 'Cadastrar livro' }}
+        </h2>
+        <p class="texto-pequeno">
+          @if (edicao()) {
+            Título, autor, categoria, descrição e capa valem para todos os exemplares da obra.
+          } @else {
+            Se a obra já existir (mesmo título e autor), um novo exemplar será adicionado a ela.
+          }
+        </p>
+      </div>
+      <app-formulario-livro
+        [edicao]="edicao()"
+        [categorias]="categorias()"
+        (salvar)="salvarLivro($event)"
+        (cancelar)="cancelarEdicao()"
+      />
+    </section>
+
+    <div class="painel-admin">
+      <!-- Livros (esquerda) -->
+      <section class="painel-admin_livros" aria-labelledby="titulo-livros">
+        <div class="cabecalho-secao">
+          <h2 id="titulo-livros" class="titulo-ornamento">Livros e exemplares</h2>
+          <p>{{ livrosFiltrados().length }} {{ livrosFiltrados().length === 1 ? 'obra' : 'obras' }}</p>
+        </div>
+        <div class="campo filtro-livros">
+          <label for="filtro-livros">Filtrar por título, autor ou categoria</label>
+          <input id="filtro-livros" type="search" [value]="termoLivros()" (input)="termoLivros.set($any($event.target).value)" />
+        </div>
+
+        <div class="lista-livros">
+          @for (item of livrosFiltrados(); track item.obra.id) {
+            <app-livro-card
+              [livro]="item"
+              perfil="administrador"
+              [bloqueados]="bloqueados()"
+              (editar)="editarLivro($event)"
+              (remover)="pedirRemocao($event)"
+            />
+          } @empty {
+            <div class="estado-vazio">
+              <img src="assets/images/branding/simbolo-reusae.png" alt="" width="159" height="101" />
+              <p>{{ catalogo().length === 0 ? 'Nenhum livro cadastrado. Use o formulário acima.' : 'Nenhum livro encontrado com esse filtro.' }}</p>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Solicitações (direita) -->
+      <section class="painel-admin_solicitacoes" aria-labelledby="titulo-solicitacoes">
+        <h2 id="titulo-solicitacoes" class="titulo-ornamento">Solicitações</h2>
+
+        <h3 class="subtitulo">Pendentes <span class="contador">{{ pendentes().length }}</span></h3>
+        <ul class="solicitacoes">
+          @for (s of pendentes(); track s.id) {
+            <li class="solicitacao">
+              <ng-container *ngTemplateOutlet="detalhes; context: { $implicit: s }" />
+              @if (concorrentes(s) > 0) {
+                <p class="solicitacao_alerta">
+                  <span aria-hidden="true">⚠</span> Outras {{ concorrentes(s) }} solicitação(ões) pendente(s) para este exemplar. Ao aceitar
+                  esta, as demais serão recusadas automaticamente.
+                </p>
+              }
+              <div class="grupo-botoes">
+                <button type="button" class="botao botao--pequeno" (click)="aceitar(s)">
+                  Aceitar<span class="sr-only"> solicitação de {{ nomeCliente(s.clienteId) }}</span>
+                </button>
+                <button type="button" class="botao botao--perigo botao--pequeno" (click)="pedirRecusa(s)">
+                  Recusar<span class="sr-only"> solicitação de {{ nomeCliente(s.clienteId) }}</span>
+                </button>
+              </div>
+            </li>
+          } @empty {
+            <li class="estado-vazio"><p>Nenhuma solicitação pendente.</p></li>
+          }
+        </ul>
+
+        <h3 class="subtitulo">Aceitas — aguardando retirada <span class="contador">{{ aceitas().length }}</span></h3>
+        <ul class="solicitacoes">
+          @for (s of aceitas(); track s.id) {
+            <li class="solicitacao solicitacao--aceita">
+              <ng-container *ngTemplateOutlet="detalhes; context: { $implicit: s }" />
+              <div class="grupo-botoes">
+                <button type="button" class="botao botao--pequeno" (click)="pedirConclusao(s)">
+                  {{ s.tipo === 'troca' ? 'Confirmar conclusão da troca' : 'Confirmar conclusão da retirada' }}
+                </button>
+                <button type="button" class="botao botao--secundario botao--pequeno" (click)="pedirCancelamento(s)">Cancelar reserva</button>
+              </div>
+            </li>
+          } @empty {
+            <li class="estado-vazio"><p>Nenhuma reserva aguardando retirada.</p></li>
+          }
+        </ul>
+
+        <div class="divisoria" aria-hidden="true"><span></span></div>
+
+        <!-- Histórico -->
+        <div class="cabecalho-secao">
+          <h3 class="subtitulo">Histórico</h3>
+          <div class="filtro-historico" role="group" aria-label="Filtrar histórico por status">
+            @for (f of filtrosHistorico; track f.valor) {
+              <button
+                type="button"
+                class="botao botao--pequeno"
+                [class.botao--secundario]="filtroHistorico() !== f.valor"
+                [attr.aria-pressed]="filtroHistorico() === f.valor"
+                (click)="filtroHistorico.set(f.valor)"
+              >
+                {{ f.rotulo }}
+              </button>
+            }
+          </div>
+        </div>
+        <ul class="solicitacoes">
+          @for (s of historico(); track s.id) {
+            <li class="solicitacao solicitacao--historico">
+              <ng-container *ngTemplateOutlet="detalhes; context: { $implicit: s }" />
+            </li>
+          } @empty {
+            <li class="estado-vazio"><p>Nenhum registro no histórico{{ filtroHistorico() === 'todos' ? '' : ' com esse status' }}.</p></li>
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<ng-template #detalhes let-s>
+  <div class="solicitacao_topo">
+    <strong>{{ nomeCliente(s.clienteId) }}</strong>
+    <app-etiqueta-status [valor]="s.status" />
+  </div>
+  <dl class="solicitacao_dados">
+    <div><dt>Telefone</dt><dd>{{ telefoneCliente(s.clienteId) }}</dd></div>
+    <div><dt>Tipo</dt><dd>{{ s.tipo === 'troca' ? 'Troca' : 'Retirada/doação' }}</dd></div>
+    <div class="largo"><dt>Livro solicitado</dt><dd>{{ s.livroDesejado.titulo }} — {{ s.livroDesejado.codigo }} ({{ s.livroDesejado.estado }})</dd></div>
+    @if (s.livroOferecido) {
+      <div class="largo"><dt>Livro oferecido</dt><dd>{{ s.livroOferecido.titulo }} — {{ s.livroOferecido.autor }} ({{ s.livroOferecido.estado }})</dd></div>
+    }
+    <div><dt>Data</dt><dd>{{ s.criadaEm | date: 'dd/MM/yyyy HH:mm' }}</dd></div>
+    @if (s.justificativa) {
+      <div class="largo"><dt>Justificativa</dt><dd>{{ s.justificativa }}</dd></div>
+    }
+  </dl>
+  @if (s.historico.length > 1) {
+    <details class="solicitacao_eventos">
+      <summary>Linha do tempo ({{ s.historico.length }} registros)</summary>
+      <ol>
+        @for (e of s.historico; track $index) {
+          <li>
+            {{ e.data | date: 'dd/MM/yyyy HH:mm' }} — <app-etiqueta-status [valor]="e.status" /> por {{ e.responsavel }}
+            @if (e.observacao) {
+              <span class="texto-suave">({{ e.observacao }})</span>
+            }
+          </li>
+        }
+      </ol>
+    </details>
+  }
+</ng-template>
+
+<app-dialogo-confirmacao [pedido]="confirmacao()" (confirmar)="confirmarAcao($event)" (cancelar)="fecharConfirmacao()" />

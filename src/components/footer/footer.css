@@ -1,0 +1,108 @@
+:host {
+  display: block;
+  margin-top: auto;
+}
+
+.rodape {
+  position: relative;
+  overflow: hidden;
+  margin-top: auto;
+  background: var(--verde-botanico);
+  color: var(--creme-artesanal);
+}
+
+/* Detalhe botânico discreto no canto do rodapé */
+.rodape::after {
+  content: '';
+  position: absolute;
+  right: -20px;
+  top: 10px;
+  width: 170px;
+  height: 170px;
+  background: url('/assets/images/botanical/galho-folhas.png') center / contain no-repeat;
+  opacity: 0.18;
+  filter: grayscale(1) brightness(2.2);
+  transform: rotate(-20deg);
+  pointer-events: none;
+}
+
+.rodape_conteudo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--esp-6);
+  padding-block: var(--esp-6);
+}
+
+.rodape_marca {
+  display: grid;
+  justify-items: start;
+  gap: var(--esp-2);
+  max-width: 320px;
+}
+.rodape_marca img {
+  width: 150px;
+  height: auto;
+}
+.rodape_marca p {
+  margin: 0;
+}
+
+.rodape a {
+  color: var(--creme-artesanal);
+}
+.rodape a:hover {
+  color: #fff;
+}
+.rodape :focus-visible {
+  outline-color: var(--creme-artesanal);
+}
+
+.rodape_creditos h2 {
+  margin-bottom: var(--esp-3);
+  font-size: 1.2rem;
+  color: var(--creme-artesanal);
+}
+.rodape_creditos ul {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rodape_creditos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-1) var(--esp-3);
+}
+.rodape_creditos li > span:first-child {
+  font-weight: 700;
+}
+
+.linkedin {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  min-height: 44px;
+}
+
+.rodape_pendente {
+  font-size: 0.85rem;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.rodape_base {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid rgb(233 228 217 / 0.25);
+  background: var(--verde-profundo);
+  font-size: 0.85rem;
+}
+.rodape_base p {
+  margin: 0;
+  padding-block: var(--esp-3);
+}

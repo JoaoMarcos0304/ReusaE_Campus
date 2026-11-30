@@ -1,25 +1,37 @@
-<header>
-  <a routerLink="/painel">
-    <!-- Substitua o src pelo caminho da logo (arquivo dentro da pasta public/assets). -->
-    <img src="assets/logo-reusae-campus.png" alt="Logo do ReusaE Campus" />
-    <span>ReusaE Campus</span>
-  </a>
+<header class="cabecalho">
+  <div class="container cabecalho_conteudo">
+    <a class="cabecalho_marca" [routerLink]="rotaPainel()">
+      <img src="assets/images/branding/logo-header.png" alt="ReusaE Campus — página inicial" width="241" height="73" />
+    </a>
 
-  <nav>
-    <a routerLink="/resultados">Verificar resultados</a>
+    <nav class="cabecalho_nav" aria-label="Navegação principal">
+      @if (sessao()) {
+        <a class="cabecalho_link" [routerLink]="rotaPainel()" routerLinkActive="ativo" ariaCurrentWhenActive="page">
+          {{ ehAdministrador() ? 'Painel administrativo' : 'Meu painel' }}
+        </a>
+      }
+      <a class="cabecalho_link" routerLink="/resultados" routerLinkActive="ativo" ariaCurrentWhenActive="page">
+        Verificar resultados
+      </a>
 
-    @if (sessao(); as usuario) {
-      <a routerLink="/painel">Painel</a>
-
-      <div>
-        <span aria-hidden="true">{{ iniciais() }}</span>
-        <span>{{ usuario.nome }}</span>
-        <small>{{ usuario.perfil === 'administrador' ? 'Administrador' : 'Cliente' }}</small>
-      </div>
-
-      <button type="button" (click)="sair()">Sair</button>
-    } @else {
-      <a routerLink="/login">Entrar</a>
-    }
-  </nav>
+      @if (sessao(); as usuario) {
+        <div class="perfil">
+          <span class="perfil_avatar" aria-hidden="true">{{ avatar() }}</span>
+          <span class="perfil_dados">
+            <span class="perfil_nome">{{ usuario.nome }}</span>
+            <span class="perfil_papel">
+              @if (ehAdministrador()) {
+                <span class="perfil_adm">ADM</span> Administrador
+              } @else {
+                Cliente
+              }
+            </span>
+          </span>
+        </div>
+        <button type="button" class="botao botao--secundario botao--pequeno" (click)="sair()">Sair</button>
+      } @else {
+        <a class="botao botao--pequeno" routerLink="/login">Entrar</a>
+      }
+    </nav>
+  </div>
 </header>

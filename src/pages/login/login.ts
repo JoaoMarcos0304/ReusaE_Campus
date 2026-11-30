@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { rotaInicial } from '../../core/guards/autenticado.guard';
 import { PerfilUsuario } from '../../core/models/usuario.model';
 import { AuthService } from '../../core/services/auth.service';
 
@@ -19,6 +20,8 @@ export class Login {
   // Perfil escolhido; `null` enquanto o usuário ainda não escolheu.
   protected readonly perfilEscolhido = signal<PerfilUsuario | null>(null);
   protected readonly erro = signal('');
+  // Evita envios repetidos enquanto a senha é verificada.
+  protected readonly processando = signal(false);
 
   // Campos ligados aos formulários com [(ngModel)].
   protected nome = '';
@@ -36,10 +39,18 @@ export class Login {
     this.concluirEntrada(resultado.sucesso, resultado.mensagem);
   }
 
-  protected entrarComoAdministrador(): void {
-    const resultado = this.auth.entrarComoAdministrador(this.senha);
-    this.senha = '';
-    this.concluirEntrada(resultado.sucesso, resultado.mensagem);
+  protected async entrarComoAdministrador(): Promise<void> {
+    if (this.processando()) {
+      return;
+    }
+    this.processando.set(true);
+    try {
+      const resultado = await this.auth.entrarComoAdministrador(this.senha);
+      this.senha = '';
+      this.concluirEntrada(resultado.sucesso, resultado.mensagem);
+    } finally {
+      this.processando.set(false);
+    }
   }
 
   private concluirEntrada(sucesso: boolean, mensagem: string): void {
@@ -48,6 +59,6 @@ export class Login {
       return;
     }
     this.erro.set('');
-    this.router.navigate(['/painel']);
+    this.router.navigateByUrl(rotaInicial(this.auth));
   }
 }

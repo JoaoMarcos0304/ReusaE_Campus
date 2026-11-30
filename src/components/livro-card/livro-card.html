@@ -1,28 +1,84 @@
-<article>
-  <h3>{{ livro().titulo }}</h3>
+@let item = livro();
+<article class="livro" [class.livro--aberto]="expandido()">
+  <app-capa-livro class="livro_capa" [url]="item.obra.imagemUrl" [titulo]="item.obra.titulo" (click)="alternar()" />
 
-  <dl>
-    <dt>Autor</dt>
-    <dd>{{ livro().autor }}</dd>
+  <div class="livro_corpo">
+    <span class="etiqueta etiqueta--neutra livro_categoria">{{ item.obra.categoria }}</span>
 
-    <dt>Estado de conservação</dt>
-    <dd>{{ livro().estado }}</dd>
+    <h3 class="livro_titulo">
+      <button
+        type="button"
+        class="livro_alternar"
+        [attr.aria-expanded]="expandido()"
+        [attr.aria-controls]="idDetalhes()"
+        (click)="alternar()"
+      >
+        {{ item.obra.titulo }}
+      </button>
+    </h3>
+    <p class="livro_autor">{{ item.obra.autor }}</p>
 
-    @if (livro().descricao) {
-      <dt>Informações adicionais</dt>
-      <dd>{{ livro().descricao }}</dd>
+    @if (item.obra.descricao) {
+      <p class="livro_descricao" [class.livro_descricao--resumida]="!expandido()">{{ item.obra.descricao }}</p>
     }
 
-    <dt>Origem</dt>
-    <dd>{{ livro().origem === 'troca' ? 'Recebido em troca' : 'Doação cadastrada' }}</dd>
-  </dl>
+    <p class="livro_disponibilidade" [class.livro_disponibilidade--zero]="item.disponiveis === 0">
+      <span aria-hidden="true">{{ item.disponiveis > 0 ? '●' : '○' }}</span> {{ resumoDisponibilidade() }}
+    </p>
 
-  @if (perfil() === 'cliente') {
-    <button type="button" [disabled]="jaSolicitado()" (click)="solicitar.emit(livro())">
-      {{ jaSolicitado() ? 'Solicitação enviada' : 'Quero este' }}
+    <button type="button" class="botao botao--fantasma botao--pequeno livro_mais" [attr.aria-expanded]="expandido()" [attr.aria-controls]="idDetalhes()" (click)="alternar()">
+      {{ expandido() ? 'Ocultar exemplares' : 'Ver exemplares e detalhes' }}
+      <span aria-hidden="true">{{ expandido() ? '▴' : '▾' }}</span>
     </button>
-  } @else {
-    <button type="button" (click)="editar.emit(livro())">Editar</button>
-    <button type="button" (click)="remover.emit(livro())">Remover</button>
-  }
+  </div>
+
+  <div class="livro_detalhes" [id]="idDetalhes()" [hidden]="!expandido()">
+    <h4>Exemplares</h4>
+    <ul class="exemplares">
+      @for (exemplar of item.exemplares; track exemplar.id) {
+        <li class="exemplar">
+          <div class="exemplar_info">
+            <strong>{{ exemplar.codigo }}</strong>
+            <span>Conservação: {{ exemplar.estado }}</span>
+            <app-etiqueta-status [valor]="exemplar.disponibilidade" />
+            @if (exemplar.origem === 'troca') {
+              <span class="texto-suave texto-pequeno">Recebido em troca</span>
+            }
+            @if (exemplar.observacao) {
+              <span class="exemplar_obs">{{ exemplar.observacao }}</span>
+            }
+          </div>
+
+          <div class="grupo-botoes">
+            @if (perfil() === 'cliente') {
+              <button
+                type="button"
+                class="botao botao--pequeno"
+                [disabled]="exemplar.disponibilidade !== 'disponivel' || solicitados().has(exemplar.id)"
+                (click)="solicitar.emit(exemplar)"
+              >
+                {{ textoBotaoCliente(exemplar) }}<span class="sr-only"> — {{ item.obra.titulo }}, {{ exemplar.codigo }}</span>
+              </button>
+            } @else {
+              <button type="button" class="botao botao--secundario botao--pequeno" (click)="editar.emit(exemplar)">
+                Editar<span class="sr-only"> {{ item.obra.titulo }}, {{ exemplar.codigo }}</span>
+              </button>
+              <button
+                type="button"
+                class="botao botao--perigo botao--pequeno"
+                [disabled]="bloqueados().has(exemplar.id)"
+                [attr.title]="bloqueados().has(exemplar.id) ? 'Há solicitações em andamento para este exemplar' : null"
+                (click)="remover.emit(exemplar)"
+              >
+                Remover<span class="sr-only"> {{ item.obra.titulo }}, {{ exemplar.codigo }}</span>
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+    @if (perfil() === 'administrador' && bloqueados().size > 0) {
+      <p class="texto-suave texto-pequeno">Exemplares com solicitações em andamento não podem ser removidos.</p>
+    }
+  </div>
 </article>

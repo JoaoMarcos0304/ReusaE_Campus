@@ -1,38 +1,40 @@
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
-/**
- * Chaves usadas no localStorage. Ficam todas aqui para evitar erros de
- * digitação e facilitar a consulta pelo DevTools do navegador
- * (aba Application > Local Storage).
- */
+export { gerarId } from '../utils/id';
+
+// Chaves usadas no localStorage. Ficam todas aqui para evitar erros de
+// digitação e facilitar a consulta pelo DevTools do navegador
+// (aba Application > Local Storage).
 export const CHAVES_ARMAZENAMENTO = {
-  livros: 'reusae.livros',
+  versao: 'reusae.versao',
+  obras: 'reusae.obras',
+  exemplares: 'reusae.exemplares',
   solicitacoes: 'reusae.solicitacoes',
   transacoes: 'reusae.transacoes',
   clientes: 'reusae.clientes',
   sessao: 'reusae.sessao',
+  contadorExemplares: 'reusae.contadorExemplares',
+  demonstracao: 'reusae.demonstracao',
+  // Versão 1: mantida apenas como cópia de segurança após a migração.
+  livrosV1: 'reusae.livros',
 } as const;
 
-/**
- * Service responsável pela leitura e gravação no localStorage.
- *
- * Os demais services nunca acessam o localStorage diretamente: eles passam por
- * aqui. Isso centraliza dois cuidados importantes:
- *
- * 1. O projeto usa SSR (renderização no servidor). No servidor não existe
- *    `localStorage`, então só acessamos o armazenamento quando o código está
- *    rodando no navegador.
- * 2. Os dados ficam salvos como texto JSON. Se alguém editar o valor à mão ou
- *    ele estiver corrompido, `JSON.parse` lançaria um erro e derrubaria a
- *    aplicação. Por isso toda leitura é protegida e, em caso de problema,
- *    devolve um valor padrão.
- */
+// Service responsável pela leitura e gravação no localStorage.
+//
+// Os demais services nunca acessam o localStorage diretamente: eles passam por
+// aqui. Isso centraliza dois cuidados importantes:
+//
+// 1. O projeto usa SSR (renderização no servidor). No servidor não existe
+//    `localStorage`, então só acessamos o armazenamento no navegador.
+// 2. Os dados ficam salvos como texto JSON. Se o valor estiver corrompido,
+//    `JSON.parse` lançaria um erro e derrubaria a aplicação. Por isso toda
+//    leitura é protegida e, em caso de problema, devolve um valor padrão.
 @Injectable({ providedIn: 'root' })
 export class ArmazenamentoService {
   private readonly noNavegador = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** Indica se existe algum valor salvo para a chave. */
+  // Indica se existe algum valor salvo para a chave.
   existe(chave: string): boolean {
     if (!this.noNavegador) {
       return false;
@@ -40,10 +42,8 @@ export class ArmazenamentoService {
     return localStorage.getItem(chave) !== null;
   }
 
-  /**
-   * Lê uma lista salva. Itens que não sejam objetos com um `id` em texto são
-   * descartados, para que um dado inválido não quebre as telas.
-   */
+  // Lê uma lista salva. Itens que não sejam objetos com um `id` em texto são
+  // descartados, para que um dado inválido não quebre as telas.
   lerLista<T extends { id: string }>(chave: string): T[] {
     const valor = this.lerJson(chave);
     if (!Array.isArray(valor)) {
@@ -55,7 +55,19 @@ export class ArmazenamentoService {
     );
   }
 
-  /** Lê um objeto salvo. Devolve `null` quando não existe ou é inválido. */
+  // Lê uma lista de textos (ex.: chaves de demonstração já aplicadas).
+  lerTextos(chave: string): string[] {
+    const valor = this.lerJson(chave);
+    return Array.isArray(valor) ? valor.filter((v): v is string => typeof v === 'string') : [];
+  }
+
+  // Lê um número inteiro não negativo. Devolve 0 quando não existe ou é inválido.
+  lerNumero(chave: string): number {
+    const valor = this.lerJson(chave);
+    return typeof valor === 'number' && Number.isInteger(valor) && valor >= 0 ? valor : 0;
+  }
+
+  // Lê um objeto salvo. Devolve `null` quando não existe ou é inválido.
   lerObjeto<T extends object>(chave: string): T | null {
     const valor = this.lerJson(chave);
     if (typeof valor !== 'object' || valor === null || Array.isArray(valor)) {
@@ -64,17 +76,18 @@ export class ArmazenamentoService {
     return valor as T;
   }
 
-  /** Converte o valor em JSON e grava no localStorage. */
-  salvar(chave: string, valor: unknown): void {
+  // Converte o valor em JSON e grava no localStorage. Retorna `false` se a
+  // gravação falhar (armazenamento cheio ou bloqueado).
+  salvar(chave: string, valor: unknown): boolean {
     if (!this.noNavegador) {
-      return;
+      return false;
     }
     try {
       localStorage.setItem(chave, JSON.stringify(valor));
+      return true;
     } catch (erro) {
-      // Pode acontecer quando o armazenamento está cheio ou bloqueado
-      // (por exemplo, em algumas janelas anônimas).
       console.error(`Não foi possível salvar "${chave}" no localStorage.`, erro);
+      return false;
     }
   }
 
@@ -99,17 +112,4 @@ export class ArmazenamentoService {
       return null;
     }
   }
-}
-
-/**
- * Gera um identificador único.
- * Usa `crypto.randomUUID()` quando disponível; caso contrário (por exemplo,
- * ao acessar por http em outro computador da rede), combina data e número
- * aleatório.
- */
-export function gerarId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }

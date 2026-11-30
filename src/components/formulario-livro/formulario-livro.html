@@ -1,0 +1,90 @@
+<form #f="ngForm" class="formulario-livro" novalidate (ngSubmit)="enviar(f.valid)">
+  <div class="formulario-livro_campos formulario_grade">
+    <div class="campo">
+      <label for="livro-titulo">Título <span class="campo_obrigatorio" aria-hidden="true">*</span></label>
+      <input id="livro-titulo" name="titulo" type="text" maxlength="200" required #titulo="ngModel" [(ngModel)]="form.titulo" [attr.aria-invalid]="tentouEnviar() && titulo.invalid" aria-describedby="erro-titulo" />
+      @if (tentouEnviar() && titulo.invalid) {
+        <span id="erro-titulo" class="campo_erro">Informe o título.</span>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="livro-autor">Autor <span class="campo_obrigatorio" aria-hidden="true">*</span></label>
+      <input id="livro-autor" name="autor" type="text" maxlength="200" required #autor="ngModel" [(ngModel)]="form.autor" [attr.aria-invalid]="tentouEnviar() && autor.invalid" aria-describedby="erro-autor" />
+      @if (tentouEnviar() && autor.invalid) {
+        <span id="erro-autor" class="campo_erro">Informe o autor.</span>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="livro-categoria">Categoria <span class="campo_obrigatorio" aria-hidden="true">*</span></label>
+      <input id="livro-categoria" name="categoria" type="text" maxlength="80" list="lista-categorias" required #categoria="ngModel" [(ngModel)]="form.categoria" placeholder="Ex.: Literatura brasileira" [attr.aria-invalid]="tentouEnviar() && categoria.invalid" aria-describedby="erro-categoria" />
+      <datalist id="lista-categorias">
+        @for (c of categorias(); track c) {
+          <option [value]="c"></option>
+        }
+      </datalist>
+      @if (tentouEnviar() && categoria.invalid) {
+        <span id="erro-categoria" class="campo_erro">Informe a categoria.</span>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="livro-estado">Estado de conservação <span class="campo_obrigatorio" aria-hidden="true">*</span></label>
+      <select id="livro-estado" name="estado" required #estado="ngModel" [(ngModel)]="form.estado" [attr.aria-invalid]="tentouEnviar() && estado.invalid" aria-describedby="erro-estado">
+        <option value="" disabled>Selecione</option>
+        @for (e of estados; track e) {
+          <option [value]="e">{{ e }}</option>
+        }
+      </select>
+      @if (tentouEnviar() && estado.invalid) {
+        <span id="erro-estado" class="campo_erro">Selecione o estado de conservação.</span>
+      }
+    </div>
+
+    <div class="campo campo--largo">
+      <label for="livro-descricao">Descrição da obra</label>
+      <textarea id="livro-descricao" name="descricao" rows="3" maxlength="1500" [(ngModel)]="form.descricao"></textarea>
+    </div>
+
+    <div class="campo campo--largo">
+      <label for="livro-observacao">Observações deste exemplar</label>
+      <input id="livro-observacao" name="observacao" type="text" maxlength="300" [(ngModel)]="form.observacao" placeholder="Ex.: volume 1, anotações a lápis" />
+    </div>
+
+    <div class="campo campo--largo">
+      <label for="livro-imagem">URL da imagem da capa</label>
+      <input
+        id="livro-imagem"
+        name="imagemUrl"
+        type="url"
+        inputmode="url"
+        maxlength="2000"
+        placeholder="https://exemplo.com/capa.jpg"
+        [(ngModel)]="form.imagemUrl"
+        (blur)="atualizarPrevia()"
+        [attr.aria-invalid]="!!erroImagem()"
+        aria-describedby="ajuda-imagem erro-imagem"
+      />
+      <span id="ajuda-imagem" class="campo_ajuda">
+        Use o link direto de uma imagem (https) cuja exibição seja permitida. No Google Imagens, abra a imagem e use
+        "Copiar endereço da imagem". Se o link não carregar, a capa padrão será exibida.
+      </span>
+      @if (erroImagem()) {
+        <span id="erro-imagem" class="campo_erro">{{ erroImagem() }}</span>
+      }
+    </div>
+  </div>
+
+  <div class="formulario-livro_previa">
+    <span class="rotulo">Prévia da capa</span>
+    <app-capa-livro [url]="previa()" [titulo]="form.titulo || 'Novo livro'" />
+  </div>
+
+  <div class="grupo-botoes formulario-livro_acoes">
+    <button type="submit" class="botao">{{ emEdicao() ? 'Salvar alterações' : 'Cadastrar livro' }}</button>
+    @if (emEdicao()) {
+      <button type="button" class="botao botao--secundario" (click)="cancelar.emit()">Cancelar edição</button>
+    }
+  </div>
+</form>

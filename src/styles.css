@@ -1,1 +1,602 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  /* Paleta oficial */
+  --verde-botanico: #426b5d;
+  --verde-salvia: #82917c;
+  --oliva-claro: #b9b8a7;
+  --creme-artesanal: #e9e4d9;
+  --marrom-terroso: #9b7359;
+  --carvao: #343b35;
+
+  /* Tons derivados da paleta (contraste e estados) */
+  --verde-profundo: #2f4f44;
+  --verde-claro: #dfe6df;
+  --marrom-escuro: #7a573f;
+  --marrom-claro: #efe2d6;
+  --papel: #f7f3ec;
+  --papel-escuro: #ddd6c7;
+  --terracota: #8a3f2b;
+  --terracota-claro: #f4e1d9;
+  --texto-suave: #545c55;
+
+  /* Tipografia */
+  --fonte-titulo: 'Alegreya', Georgia, 'Times New Roman', serif;
+  --fonte-texto: 'Nunito Sans', 'Segoe UI', Roboto, Arial, sans-serif;
+
+  /* Espaçamentos */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.5rem;
+  --esp-6: 2rem;
+  --esp-7: 3rem;
+
+  /* Bordas e sombras */
+  --raio-p: 6px;
+  --raio-m: 10px;
+  --raio-g: 16px;
+  --borda: 1px solid var(--papel-escuro);
+  --borda-marrom: 1.5px solid var(--marrom-terroso);
+  --sombra-1: 0 1px 2px rgb(52 59 53 / 0.08), 0 2px 6px rgb(52 59 53 / 0.06);
+  --sombra-2: 0 4px 14px rgb(52 59 53 / 0.12);
+  --transicao: 160ms ease;
+
+  --largura-max: 1200px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--fonte-texto);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--carvao);
+  background-color: var(--creme-artesanal);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--fonte-titulo);
+  color: var(--verde-profundo);
+  line-height: 1.2;
+  margin: 0 0 var(--esp-3);
+  font-weight: 700;
+}
+
+h1 {
+  font-size: clamp(1.9rem, 1.4rem + 2vw, 2.6rem);
+}
+h2 {
+  font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.75rem);
+}
+h3 {
+  font-size: 1.2rem;
+}
+
+p {
+  margin: 0 0 var(--esp-3);
+}
+
+h1, h2, h3, h4, .indicador_numero {
+  font-variant-numeric: lining-nums;
+}
+
+a {
+  color: var(--verde-botanico);
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: var(--verde-profundo);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+:focus-visible {
+  outline: 3px solid var(--marrom-terroso);
+  outline-offset: 2px;
+  border-radius: var(--raio-p);
+}
+
+::selection {
+  background: var(--oliva-claro);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pular-conteudo {
+  position: absolute;
+  left: var(--esp-4);
+  top: -3rem;
+  z-index: 100;
+  padding: var(--esp-2) var(--esp-4);
+  background: var(--verde-profundo);
+  color: var(--papel);
+  border-radius: var(--raio-p);
+}
+.pular-conteudo:focus {
+  top: var(--esp-2);
+  color: var(--papel);
+}
+
+.container {
+  width: 100%;
+  max-width: var(--largura-max);
+  margin-inline: auto;
+  padding-inline: clamp(var(--esp-4), 3vw, var(--esp-6));
+}
+
+/* Página com fundo de papel e ilustrações botânicas discretas nas laterais. */
+.pagina {
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--esp-6) var(--esp-7);
+}
+
+.pagina::before, .pagina::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 140px;
+  height: 140px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.pagina::before {
+  top: 1.5rem;
+  left: -10px;
+  background-image: url('/assets/images/botanical/galho-folhas.png');
+  transform: rotate(-12deg);
+}
+
+.pagina::after {
+  bottom: 2rem;
+  right: -6px;
+  background-image: url('/assets/images/botanical/galho-flores.png');
+  transform: rotate(8deg);
+}
+
+@media (max-width: 1360px) {
+  .pagina::before {
+    display: none;
+  }
+  .pagina::after {
+    width: 72px;
+    height: 72px;
+    bottom: 0.5rem;
+    opacity: 0.4;
+  }
+}
+
+.secao {
+  margin-bottom: var(--esp-6);
+}
+
+.cabecalho-secao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-2) var(--esp-4);
+  margin-bottom: var(--esp-4);
+}
+
+.cabecalho-secao h2 {
+  margin: 0;
+}
+
+.cabecalho-secao p {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+/* Título com pequeno ornamento de folha */
+.titulo-ornamento {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.titulo-ornamento::before {
+  content: '';
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  background: url('/assets/images/botanical/folha.png') center / contain no-repeat;
+}
+
+/* Divisória editorial com folha central */
+.divisoria {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  margin: var(--esp-6) 0;
+  color: var(--marrom-terroso);
+}
+
+.divisoria::before, .divisoria::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+.divisoria span {
+  width: 2rem;
+  height: 2rem;
+  background: url('/assets/images/botanical/galho-folhas.png') center / contain no-repeat;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  min-height: 44px;
+  padding: var(--esp-2) var(--esp-5);
+  border: 1.5px solid var(--verde-botanico);
+  border-radius: var(--raio-m);
+  background: var(--verde-botanico);
+  color: var(--papel);
+  font: 700 0.95rem/1.2 var(--fonte-texto);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--transicao),
+    border-color var(--transicao),
+    color var(--transicao),
+    box-shadow var(--transicao);
+}
+.botao:hover:not(:disabled) {
+  background: var(--verde-profundo);
+  border-color: var(--verde-profundo);
+  color: var(--papel);
+  box-shadow: var(--sombra-1);
+}
+.botao:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.botao--secundario {
+  background: transparent;
+  color: var(--verde-profundo);
+}
+.botao--secundario:hover:not(:disabled) {
+  background: var(--verde-claro);
+  color: var(--verde-profundo);
+}
+
+.botao--marrom {
+  background: var(--marrom-escuro);
+  border-color: var(--marrom-escuro);
+}
+.botao--marrom:hover:not(:disabled) {
+  background: #5f432f;
+  border-color: #5f432f;
+}
+
+.botao--perigo {
+  background: transparent;
+  border-color: var(--terracota);
+  color: var(--terracota);
+}
+.botao--perigo:hover:not(:disabled) {
+  background: var(--terracota);
+  border-color: var(--terracota);
+  color: var(--papel);
+}
+
+.botao--fantasma {
+  background: transparent;
+  border-color: transparent;
+  color: var(--verde-profundo);
+  padding-inline: var(--esp-3);
+}
+.botao--fantasma:hover:not(:disabled) {
+  background: var(--verde-claro);
+  border-color: transparent;
+  color: var(--verde-profundo);
+  box-shadow: none;
+}
+
+.botao--pequeno {
+  min-height: 38px;
+  padding: var(--esp-1) var(--esp-3);
+  font-size: 0.875rem;
+}
+
+.botao--bloco {
+  width: 100%;
+}
+
+.grupo-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.formulario {
+  display: grid;
+  gap: var(--esp-4);
+}
+
+.formulario_grade {
+  display: grid;
+  gap: var(--esp-4);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.campo {
+  display: grid;
+  gap: var(--esp-1);
+}
+.campo--largo {
+  grid-column: 1 / -1;
+}
+
+.campo label,
+.campo .rotulo,
+fieldset legend {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--carvao);
+}
+
+.campo_obrigatorio {
+  color: var(--terracota);
+}
+
+.campo_ajuda {
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+}
+
+.campo_erro {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--terracota);
+}
+
+input[type='text'],
+input[type='tel'],
+input[type='password'],
+input[type='search'],
+input[type='url'],
+select,
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--esp-2) var(--esp-3);
+  border: 1.5px solid var(--oliva-claro);
+  border-radius: var(--raio-p);
+  background: #fffdf9;
+  color: var(--carvao);
+  font: 400 1rem/1.4 var(--fonte-texto);
+  transition:
+    border-color var(--transicao),
+    box-shadow var(--transicao);
+}
+textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #7c837d;
+}
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--verde-salvia);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--verde-botanico);
+  box-shadow: 0 0 0 3px rgb(66 107 93 / 0.22);
+}
+input.ng-touched.ng-invalid,
+select.ng-touched.ng-invalid,
+textarea.ng-touched.ng-invalid {
+  border-color: var(--terracota);
+}
+
+fieldset {
+  margin: 0;
+  padding: var(--esp-4);
+  border: var(--borda);
+  border-radius: var(--raio-m);
+}
+fieldset legend {
+  padding-inline: var(--esp-2);
+  font-family: var(--fonte-titulo);
+  font-size: 1.05rem;
+  color: var(--verde-profundo);
+}
+
+.caixa-selecao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 44px;
+  cursor: pointer;
+}
+.caixa-selecao input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--verde-botanico);
+}
+
+.cartao {
+  background: var(--papel);
+  border: var(--borda);
+  border-radius: var(--raio-g);
+  box-shadow: var(--sombra-1);
+  padding: clamp(var(--esp-4), 2.5vw, var(--esp-5));
+}
+.cartao--moldura {
+  border: var(--borda-marrom);
+}
+.cartao > :last-child {
+  margin-bottom: 0;
+}
+
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.15em 0.65em;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.etiqueta_simbolo {
+  font-size: 0.85em;
+}
+.etiqueta--pendente {
+  background: #f1ecdc;
+  border-color: var(--oliva-claro);
+  color: #5b5233;
+}
+.etiqueta--aceita,
+.etiqueta--disponivel {
+  background: var(--verde-claro);
+  border-color: var(--verde-salvia);
+  color: var(--verde-profundo);
+}
+.etiqueta--concluida {
+  background: var(--verde-botanico);
+  border-color: var(--verde-botanico);
+  color: var(--papel);
+}
+.etiqueta--reservado {
+  background: var(--marrom-claro);
+  border-color: var(--marrom-terroso);
+  color: var(--marrom-escuro);
+}
+.etiqueta--recusada {
+  background: var(--terracota-claro);
+  border-color: #c99383;
+  color: var(--terracota);
+}
+.etiqueta--cancelada,
+.etiqueta--indisponivel {
+  background: #e7e6e0;
+  border-color: var(--oliva-claro);
+  color: var(--texto-suave);
+}
+.etiqueta--neutra {
+  background: var(--creme-artesanal);
+  border-color: var(--papel-escuro);
+  color: var(--carvao);
+}
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--raio-m);
+  border: 1px solid;
+  border-left-width: 5px;
+  background: var(--papel);
+}
+.aviso p {
+  margin: 0;
+}
+.aviso--sucesso {
+  border-color: var(--verde-botanico);
+  background: var(--verde-claro);
+}
+.aviso--erro {
+  border-color: var(--terracota);
+  background: var(--terracota-claro);
+}
+.aviso--info {
+  border-color: var(--marrom-terroso);
+  background: var(--marrom-claro);
+}
+
+.estado-vazio {
+  display: grid;
+  justify-items: center;
+  gap: var(--esp-2);
+  padding: var(--esp-6) var(--esp-4);
+  text-align: center;
+  color: var(--texto-suave);
+  border: 1.5px dashed var(--oliva-claro);
+  border-radius: var(--raio-g);
+  background: rgb(247 243 236 / 0.6);
+}
+.estado-vazio img {
+  width: 72px;
+  opacity: 0.85;
+}
+.estado-vazio p {
+  margin: 0;
+}
+
+dialog.dialogo {
+  width: min(480px, calc(100vw - 2rem));
+  padding: 0;
+  border: var(--borda-marrom);
+  border-radius: var(--raio-g);
+  background: var(--papel);
+  color: var(--carvao);
+  box-shadow: var(--sombra-2);
+}
+dialog.dialogo::backdrop {
+  background: rgb(52 59 53 / 0.45);
+}
+
+.texto-suave {
+  color: var(--texto-suave);
+}
+.texto-pequeno {
+  font-size: 0.875rem;
+}
+.lista-simples {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.lista-simples li + li {
+  margin-top: var(--esp-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

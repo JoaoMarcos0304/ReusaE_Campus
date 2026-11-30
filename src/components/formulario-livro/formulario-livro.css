@@ -1,0 +1,26 @@
+.formulario-livro {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  gap: var(--esp-4) var(--esp-5);
+  align-items: start;
+}
+
+.formulario-livro_previa {
+  display: grid;
+  gap: var(--esp-2);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.formulario-livro_acoes {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 640px) {
+  .formulario-livro {
+    grid-template-columns: 1fr;
+  }
+  .formulario-livro_previa {
+    max-width: 130px;
+  }
+}
